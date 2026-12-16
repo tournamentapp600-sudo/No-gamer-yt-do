@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Panel - FF Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#fdf2f8; --bg2:#fce7f3; --card:#ffffff; --card2:#fff5fa;
+  --line:#fbcfe8; --txt:#4a1d3f; --mut:#9d7a8e;
+  --p1:#ec4899; --p2:#a855f7;
+  --primary-glow:rgba(236,72,153,.35);
+  --ok:#16a34a; --warn:#ea580c; --bad:#dc2626; --gold:#d97706; --cyan:#0891b2;
+  --radius:16px; --radius-sm:12px; --radius-lg:22px;
+  --shadow:0 2px 8px rgba(236,72,153,.08);
+  --shadow-lg:0 8px 24px rgba(236,72,153,.15);
+}
+body{font-family:'Inter',system-ui,-apple-system,Roboto,sans-serif;
+  background:radial-gradient(1200px 600px at 50% -20%,#fce7f3 0%,#fdf2f8 55%);
+  color:var(--txt);min-height:100vh;font-size:14px}
+button,input,select,textarea{font-family:inherit;outline:none}
+button{cursor:pointer;border:none}
+input,select,textarea{width:100%;background:var(--card2);border:1px solid var(--line);
+  color:var(--txt);padding:10px 12px;border-radius:10px;font-size:14px;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:var(--p1);box-shadow:0 0 0 3px rgba(236,72,153,.12)}
+textarea{resize:vertical;min-height:70px}
+input[type=file]{padding:8px;cursor:pointer;font-size:12px}
+input:disabled{opacity:.6}
+label.fl{display:block;font-size:11px;color:var(--mut);font-weight:800;margin-bottom:5px;
+  letter-spacing:.4px;text-transform:uppercase}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 16px;border-radius:10px;font-weight:800;font-size:13px;
+  background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;
+  transition:.15s;box-shadow:0 4px 12px var(--primary-glow)}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);box-shadow:none}
+.btn.ok{background:linear-gradient(90deg,#16a34a,#22c55e);box-shadow:0 4px 12px rgba(22,163,74,.25)}
+.btn.bad{background:linear-gradient(90deg,#dc2626,#ef4444);box-shadow:0 4px 12px rgba(220,38,38,.25)}
+.btn.warn{background:linear-gradient(90deg,#ea580c,#f59e0b);box-shadow:0 4px 12px rgba(234,88,12,.25)}
+.btn.small{padding:6px 10px;font-size:11.5px;border-radius:8px}
+.btn.block{width:100%}
+.btn.sm{padding:7px 12px;font-size:12px}
+
+#loader{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;z-index:9999;gap:14px;color:var(--mut);font-size:13px;font-weight:700}
+.spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--p1);
+  border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.auth-screen{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+.auth-screen.active{display:flex}
+.auth-box{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius-lg);padding:26px;box-shadow:var(--shadow-lg)}
+.auth-logo{width:70px;height:70px;border-radius:16px;margin:0 auto 14px;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--p1),var(--p2));font-size:28px;color:#fff}
+.auth-box h1{font-size:22px;margin-bottom:4px;text-align:center;
+  background:linear-gradient(90deg,var(--p1),var(--p2));-webkit-background-clip:text;
+  background-clip:text;color:transparent;font-weight:900;letter-spacing:1px}
+.auth-box .subtitle{color:var(--mut);font-size:11.5px;margin-bottom:18px;
+  letter-spacing:1.5px;font-weight:700;text-align:center}
+.auth-box .field{margin-bottom:12px}
+.auth-box label{display:block;font-size:11px;color:var(--mut);font-weight:800;
+  margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase}
+.auth-box .btn{width:100%;padding:12px;font-size:14px;margin-top:4px}
+.auth-box .note{background:rgba(234,88,12,.08);border:1px solid rgba(234,88,12,.3);
+  color:var(--warn);padding:10px 12px;border-radius:10px;font-size:11.5px;
+  margin-bottom:14px;line-height:1.5;font-weight:600}
+.auth-box .helper{text-align:center;font-size:11.5px;color:var(--mut);margin-top:12px;font-weight:600}
+
+#staff-app{display:none;min-height:100vh;flex-direction:column}
+#staff-app.active{display:flex}
+
+.topbar{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;
+  gap:10px;z-index:40;flex-wrap:wrap}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.topbar-left .avatar{width:38px;height:38px;border-radius:10px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font-weight:900;
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.topbar-left h2{font-size:14px;font-weight:800;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-left small{display:block;font-size:10.5px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.bal-pill{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;
+  padding:7px 12px;border-radius:20px;font-size:12px;font-weight:800;
+  display:flex;align-items:center;gap:5px;cursor:pointer;box-shadow:0 3px 10px var(--primary-glow)}
+
+.nav-tabs{display:flex;gap:6px;overflow-x:auto;background:var(--card);
+  padding:10px 12px;border-bottom:1px solid var(--line);
+  scrollbar-width:none;position:sticky;top:63px;z-index:35}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{background:var(--card2);border:1px solid var(--line);color:var(--mut);
+  padding:8px 14px;border-radius:20px;font-size:12px;cursor:pointer;white-space:nowrap;
+  transition:.2s;display:flex;align-items:center;gap:5px;font-weight:700;font-family:inherit}
+.nav-tab.active{background:linear-gradient(90deg,var(--p1),var(--p2));color:#fff;
+  border-color:transparent;box-shadow:0 3px 10px var(--primary-glow)}
+.nav-tab .count{background:rgba(255,255,255,.25);padding:1px 7px;border-radius:10px;
+  font-size:10px;font-weight:800;min-width:20px;text-align:center}
+.nav-tab:not(.active) .count{background:rgba(236,72,153,.15);color:var(--p1)}
+
+.container{padding:16px;max-width:900px;width:100%;margin:0 auto;flex:1}
+.tab{display:none}.tab.active{display:block}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h3{font-size:13px;font-weight:800;margin-bottom:12px;padding-bottom:10px;
+  border-bottom:1px solid var(--line);color:var(--p1);letter-spacing:.3px;
+  text-transform:uppercase;display:flex;align-items:center;gap:8px}
+
+.info-note{background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.3);
+  color:var(--cyan);padding:10px 12px;border-radius:10px;font-size:11.5px;
+  line-height:1.5;margin-bottom:12px;font-weight:600}
+.info-note.green{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.3);color:var(--ok)}
+.info-note.red{background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.3);color:var(--bad)}
+.info-note.warn{background:rgba(234,88,12,.08);border-color:rgba(234,88,12,.3);color:var(--warn)}
+.info-note i{margin-right:5px}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid-2{grid-template-columns:1fr}}
+
+.empty{text-align:center;padding:40px 20px;color:var(--mut);font-size:12.5px;font-weight:600}
+.empty i{font-size:36px;display:block;margin-bottom:10px;opacity:.35;color:var(--p1)}
+
+/* Match Card */
+.match-item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:14px;position:relative;box-shadow:var(--shadow)}
+.match-item img{width:100%;height:140px;object-fit:cover;background:var(--card2)}
+.match-badge{position:absolute;top:10px;left:10px;font-size:10px;font-weight:800;
+  padding:4px 10px;border-radius:6px;text-transform:uppercase;letter-spacing:.5px;z-index:2}
+.match-badge.upcoming{background:linear-gradient(90deg,#a855f7,#c084fc);color:#fff}
+.match-badge.live{background:linear-gradient(90deg,#dc2626,#ef4444);color:#fff;animation:pulseLive 1.5s infinite}
+.match-badge.completed{background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff}
+.match-badge.cancelled{background:#6b7280;color:#fff}
+.match-badge.admin{background:linear-gradient(90deg,#0891b2,#06b6d4);color:#fff}
+@keyframes pulseLive{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}50%{box-shadow:0 0 0 8px rgba(220,38,38,0)}}
+.match-body{padding:14px}
+.match-body h4{font-size:15px;margin-bottom:8px;color:var(--txt);font-weight:800}
+.creator-line{font-size:11px;color:var(--mut);margin-bottom:10px;
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+  background:rgba(168,85,247,.08);border-radius:6px;font-weight:700}
+.creator-line b{color:var(--p2)}
+.match-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{background:var(--card2);border:1px solid var(--line);padding:5px 10px;
+  border-radius:8px;font-size:11px;color:var(--txt);display:inline-flex;
+  align-items:center;gap:4px;font-weight:700}
+.chip b{color:var(--p1)}
+.chip.past{background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.3);color:var(--bad)}
+
+.room-box{background:linear-gradient(135deg,rgba(22,163,74,.08),rgba(6,182,212,.04));
+  border:1px dashed var(--ok);border-radius:10px;padding:12px;margin:10px 0}
+.room-box .row{display:flex;justify-content:space-between;margin-bottom:6px;
+  font-size:12px;font-weight:700}
+.room-box .row:last-child{margin-bottom:0}
+.room-box b{color:var(--ok);font-size:13px;letter-spacing:.5px;font-family:'Courier New',monospace}
+
+.winner-info{background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(22,163,74,.08));
+  border:1px solid var(--gold);border-radius:10px;padding:12px;margin-top:10px;text-align:center}
+.winner-info i{color:var(--gold);font-size:18px;margin-bottom:4px}
+.winner-info h5{font-size:13px;color:var(--gold);margin-bottom:3px;font-weight:800}
+.winner-info p{font-size:13px;color:var(--txt);font-weight:700}
+.winner-info small{font-size:11px;color:var(--mut);display:block;margin-top:3px;font-weight:600}
+
+/* Player card */
+.player-card{background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:12px;margin-bottom:10px;transition:.2s}
+.player-card.selected{border-color:var(--ok);background:rgba(22,163,74,.08)}
+.player-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.player-info b{color:var(--p1);font-size:13px;font-weight:800}
+.player-info p{font-size:11px;color:var(--mut);margin-top:2px;font-weight:600}
+.player-info small{font-size:10px;color:var(--mut);display:block;margin-top:2px}
+.player-radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);
+  cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s}
+.player-card.selected .player-radio{border-color:var(--ok);background:var(--ok)}
+.player-radio i{font-size:11px;color:#fff;display:none}
+.player-card.selected .player-radio i{display:block}
+
+/* Payout */
+.payout-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.payout-opt{background:var(--card2);border:2px solid var(--line);border-radius:10px;
+  padding:12px;cursor:pointer;transition:.2s;text-align:center}
+.payout-opt.active{border-color:var(--ok);background:rgba(22,163,74,.08)}
+.payout-opt h5{font-size:14px;color:var(--txt);margin-bottom:3px;font-weight:800}
+.payout-opt p{font-size:10px;color:var(--mut);line-height:1.4;font-weight:600}
+.payout-opt.active h5{color:var(--ok)}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(74,29,63,.55);display:none;
+  justify-content:center;align-items:center;z-index:1000;padding:15px;backdrop-filter:blur(4px)}
+.modal.active{display:flex}
+.modal-content{background:var(--card);padding:20px;border-radius:var(--radius-lg);
+  width:100%;max-width:480px;border:1px solid var(--line);max-height:90vh;
+  overflow-y:auto;box-shadow:var(--shadow-lg);animation:pop .2s ease}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;
+  gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.modal-head h3{margin:0;font-size:15px;font-weight:800;color:var(--p1)}
+.modal-close{background:var(--card2);border:1px solid var(--line);color:var(--txt);
+  width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;transition:.2s;font-size:14px}
+.modal-close:active{background:var(--bad);color:#fff;border-color:var(--bad)}
+
+/* Toast */
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);
+  background:var(--txt);border:1px solid var(--line);padding:12px 18px;border-radius:12px;
+  font-size:12.5px;font-weight:700;opacity:0;pointer-events:none;transition:.22s;
+  z-index:2000;max-width:90%;text-align:center;box-shadow:0 8px 30px rgba(74,29,63,.4);color:#fff}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast.ok{background:var(--ok);border-color:#15803d}
+#toast.bad{background:var(--bad);border-color:#b91c1c}
+
+/* Withdrawal item */
+.wd-item{background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:12px;margin-bottom:8px;display:flex;justify-content:space-between;
+  align-items:center;gap:10px}
+.wd-left{flex:1;min-width:0}
+.wd-left .wd-amt{font-size:16px;font-weight:800;color:var(--txt)}
+.wd-left .wd-upi{font-size:11px;color:var(--mut);margin-top:2px;font-weight:600}
+.wd-left .wd-date{font-size:10px;color:var(--mut);margin-top:3px}
+.wd-status{font-size:10px;font-weight:800;padding:4px 10px;border-radius:10px;
+  text-transform:uppercase;letter-spacing:.5px;flex-shrink:0}
+.wd-status.pending{background:rgba(234,88,12,.15);color:var(--warn)}
+.wd-status.approved{background:rgba(22,163,74,.15);color:var(--ok)}
+.wd-status.rejected{background:rgba(220,38,38,.15);color:var(--bad)}
+
+/* History */
+.hist-date-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.hist-date-row input[type="date"]{flex:1}
+.hist-item{background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  padding:12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start}
+.hist-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;flex-shrink:0;font-size:14px}
+.hist-icon.pick{background:rgba(6,182,212,.15);color:var(--cyan)}
+.hist-icon.room{background:rgba(234,88,12,.15);color:var(--warn)}
+.hist-icon.win{background:rgba(217,119,6,.15);color:var(--gold)}
+.hist-icon.create{background:rgba(168,85,247,.15);color:var(--p2)}
+.hist-icon.wd{background:rgba(220,38,38,.15);color:var(--bad)}
+.hist-icon.start{background:rgba(220,38,38,.15);color:var(--bad)}
+.hist-body{flex:1;min-width:0}
+.hist-body h5{font-size:13px;color:var(--txt);margin-bottom:2px;font-weight:700}
+.hist-body p{font-size:11px;color:var(--mut);font-weight:600}
+.hist-body small{font-size:10px;color:var(--mut);display:block;margin-top:3px}
+
+/* Balance hero */
+.balance-hero{background:linear-gradient(135deg,var(--p1),var(--p2));
+  border-radius:var(--radius);padding:20px;margin-bottom:15px;position:relative;
+  overflow:hidden;color:#fff;box-shadow:0 8px 24px var(--primary-glow)}
+.balance-hero::before{content:'';position:absolute;top:-30%;right:-20%;
+  width:180px;height:180px;background:radial-gradient(circle,rgba(255,255,255,.2),transparent 70%);
+  border-radius:50%}
+.balance-hero .lbl{font-size:12px;color:rgba(255,255,255,.85);text-transform:uppercase;
+  letter-spacing:1px;margin-bottom:5px;position:relative;z-index:1;font-weight:700}
+.balance-hero .val{font-size:32px;font-weight:900;letter-spacing:-1px;position:relative;z-index:1}
+.balance-hero .icon{position:absolute;top:18px;right:18px;width:42px;height:42px;
+  background:rgba(255,255,255,.2);border-radius:12px;display:flex;align-items:center;
+  justify-content:center;font-size:18px;z-index:1;backdrop-filter:blur(10px)}
+
+/* Table */
+.table-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;margin-bottom:14px;box-shadow:var(--shadow)}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:10px 12px;text-align:left;font-size:12.5px;border-bottom:1px solid var(--line)}
+th{background:var(--card2);font-size:10.5px;color:var(--mut);font-weight:800;
+  letter-spacing:.4px;text-transform:uppercase}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(236,72,153,.03)}
+
+.search-bar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:180px}
+
+.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:9.5px;
+  font-weight:800;letter-spacing:.3px;text-transform:uppercase}
+.b-blocked{background:rgba(220,38,38,.15);color:var(--bad)}
+.b-verified{background:rgba(22,163,74,.15);color:var(--ok)}
+.b-pending{background:rgba(234,88,12,.15);color:var(--warn)}
+.b-approved{background:rgba(22,163,74,.15);color:var(--ok)}
+.b-rejected{background:rgba(220,38,38,.15);color:var(--bad)}
+.b-done{background:rgba(157,122,142,.15);color:var(--mut)}
+.b-paid{background:rgba(217,119,6,.15);color:var(--gold)}
+.b-admin{background:rgba(168,85,247,.15);color:var(--p2)}
+.b-staff{background:rgba(6,182,212,.15);color:var(--cyan)}
+
+.filter-tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;
+  padding-bottom:4px;scrollbar-width:none}
+.filter-tabs::-webkit-scrollbar{display:none}
+.filter-tab{background:var(--card2);border:1px solid var(--line);color:var(--mut);
+  padding:7px 13px;border-radius:20px;font-size:12px;cursor:pointer;
+  white-space:nowrap;display:flex;align-items:center;gap:6px;
+  font-family:inherit;font-weight:700;transition:.2s}
+.filter-tab.active{background:linear-gradient(90deg,var(--p1),var(--p2));
+  color:#fff;border-color:transparent;box-shadow:0 3px 10px var(--primary-glow)}
+.filter-tab .cnt{background:rgba(255,255,255,.3);padding:1px 7px;border-radius:10px;
+  font-size:10px;font-weight:800;min-width:20px;text-align:center}
+.filter-tab:not(.active) .cnt{background:rgba(236,72,153,.15);color:var(--p1)}
+
+.status-action-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.status-action-row .btn{flex:1;min-width:120px}
+
+.redeem-card{background:var(--card2);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:12px;margin-bottom:10px}
+.redeem-code{font-family:'Courier New',monospace;font-size:15px;font-weight:900;
+  color:var(--p1);letter-spacing:1.5px;word-break:break-all}
+.redeem-meta{font-size:11px;color:var(--mut);line-height:1.6;margin-top:4px;font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="spin"></div><div>Loading Staff Panel...</div></div>
+
+<!-- LOGIN -->
+<div class="auth-screen active" id="loginScreen">
+  <div class="auth-box">
+    <div class="auth-logo"><i class="fa-solid fa-user-shield"></i></div>
+    <h1>Staff Panel</h1>
+    <div class="subtitle">FF ARENA — STAFF LOGIN</div>
+    <div class="note" style="display:none" id="loginHelp"></div>
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="loginEmail" placeholder="staff@ffarena.com" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="••••••••" autocomplete="off">
+    </div>
+    <button class="btn block" id="loginBtn"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+    <p class="helper">Account admin panel se create hota hai</p>
+  </div>
+</div>
+
+<!-- STAFF APP -->
+<div id="staff-app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="avatar" id="staffAvatar">S</div>
+      <div style="min-width:0">
+        <h2 id="staffNameTop">Staff</h2>
+        <small id="staffEmailTop">staff@ffarena.com</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="bal-pill" onclick="switchTab('wallet')">
+        <i class="fa-solid fa-wallet" style="font-size:11px"></i> ₹<span id="staffBalTop">0</span>
+      </div>
+      <button class="btn bad small" onclick="logout()"><i class="fa-solid fa-power-off"></i></button>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-tab="available" data-perm="match_pickup">
+      <i class="fa-solid fa-inbox"></i> Available <span class="count" id="cntAvail">0</span>
+    </button>
+    <button class="nav-tab" data-tab="my" data-perm="match_pickup">
+      <i class="fa-solid fa-list-check"></i> My <span class="count" id="cntMy">0</span>
+    </button>
+    <button class="nav-tab" data-tab="create" data-perm="match_create">
+      <i class="fa-solid fa-plus-circle"></i> Create
+    </button>
+    <button class="nav-tab" data-tab="users" data-perm="users">
+      <i class="fa-solid fa-users"></i> Users
+    </button>
+    <button class="nav-tab" data-tab="redeem" data-perm="redeem">
+      <i class="fa-solid fa-ticket"></i> Redeem
+    </button>
+    <button class="nav-tab" data-tab="wallet">
+      <i class="fa-solid fa-wallet"></i> Wallet
+    </button>
+    <button class="nav-tab" data-tab="support" data-perm="support">
+      <i class="fa-solid fa-headset"></i> Support
+    </button>
+    <button class="nav-tab" data-tab="notifications" data-perm="notifications">
+      <i class="fa-solid fa-bell"></i> Notify
+    </button>
+    <button class="nav-tab" data-tab="history">
+      <i class="fa-solid fa-clock-rotate-left"></i> History
+    </button>
+  </nav>
+
+  <div class="container">
+    <!-- AVAILABLE -->
+    <div class="tab active" id="tab-available">
+      <div class="info-note">
+        <i class="fa-solid fa-circle-info"></i>
+        Ye admin aur doosre staff ke banaye matches hain. Ek match sirf ek staff pick up kar sakta hai.
+        <b>Aapke khud ke banaye matches yahan nahi dikhte.</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <h3 style="font-size:14px;font-weight:800;color:var(--p1);margin:0">
+          <i class="fa-solid fa-inbox"></i> Available Matches
+        </h3>
+      </div>
+      <div id="availableList"></div>
+    </div>
+
+    <!-- MY MATCHES -->
+    <div class="tab" id="tab-my">
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all" onclick="setMyFilter('all')">
+          All <span class="cnt" id="cntAll">0</span>
+        </button>
+        <button class="filter-tab" data-filter="upcoming" onclick="setMyFilter('upcoming')">
+          <i class="fa-solid fa-clock" style="font-size:10px"></i> Upcoming <span class="cnt" id="cntUpcoming">0</span>
+        </button>
+        <button class="filter-tab" data-filter="live" onclick="setMyFilter('live')">
+          <i class="fa-solid fa-circle" style="font-size:7px;color:#dc2626"></i> Live <span class="cnt" id="cntLive">0</span>
+        </button>
+        <button class="filter-tab" data-filter="completed" onclick="setMyFilter('completed')">
+          <i class="fa-solid fa-check-circle" style="font-size:10px"></i> Completed <span class="cnt" id="cntCompleted">0</span>
+        </button>
+      </div>
+      <div id="myList"></div>
+    </div>
+
+    <!-- CREATE -->
+    <div class="tab" id="tab-create">
+      <div class="card">
+        <h3><i class="fa-solid fa-plus-circle"></i> Create New Match</h3>
+        <div class="info-note green">
+          <i class="fa-solid fa-lightbulb"></i>
+          Aap jo match banayenge wo aapko nahi dikhega — sirf doosre staff usse pick up kar sakte hain.
+        </div>
+        <div class="field" style="margin-bottom:10px">
+          <label class="fl">Tournament Name *</label>
+          <input type="text" id="cmName" placeholder="e.g. Free Fire Solo Match #12">
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div><label class="fl">Entry Fee (₹)</label><input type="number" id="cmFee" min="0" placeholder="20"></div>
+          <div><label class="fl">Prize Pool (₹)</label><input type="number" id="cmPrize" min="0" placeholder="500"></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div><label class="fl">Per Kill (₹)</label><input type="number" id="cmPerKill" min="0" value="0" placeholder="0"></div>
+          <div><label class="fl">Total Slots</label><input type="number" id="cmSlots" min="2" value="48"></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div>
+            <label class="fl">Mode</label>
+            <select id="cmMode">
+              <option value="Solo">Solo</option>
+              <option value="Duo">Duo</option>
+              <option value="Squad">Squad</option>
+              <option value="Clash Squad">Clash Squad</option>
+            </select>
+          </div>
+          <div>
+            <label class="fl">Map</label>
+            <select id="cmMap">
+              <option value="Bermuda">Bermuda</option>
+              <option value="Purgatory">Purgatory</option>
+              <option value="Kalahari">Kalahari</option>
+              <option value="Alpine">Alpine</option>
+              <option value="Nexterra">Nexterra</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:10px">
+          <label class="fl">Match Date & Time *</label>
+          <input type="datetime-local" id="cmDateTime">
+        </div>
+        <div style="margin-bottom:10px">
+          <label class="fl">Banner Image (optional)</label>
+          <input type="file" id="cmImage" accept="image/*" onchange="previewCmImage(event)">
+          <img id="cmImgPreview" style="width:100%;height:120px;object-fit:cover;border-radius:10px;display:none;margin-top:8px;border:1px solid var(--line)">
+        </div>
+        <div style="margin-bottom:10px">
+          <label class="fl">Rules (optional)</label>
+          <textarea id="cmRules" rows="3">1. No hacking.
+2. Join room 10 min before.
+3. Screen recording mandatory.
+4. Admin decision final.</textarea>
+        </div>
+        <button class="btn block" onclick="staffCreateMatch()"><i class="fa-solid fa-plus"></i> Create Match</button>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="tab" id="tab-users">
+      <div class="search-bar">
+        <input id="userSearch" placeholder="🔍 Search name, FF UID, email...">
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Name</th><th>FF UID</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="usersTbody"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REDEEM -->
+    <div class="tab" id="tab-redeem">
+      <div class="card" style="margin-bottom:14px">
+        <h3><i class="fa-solid fa-magic"></i> Generate Redeem Code</h3>
+        <div class="grid-2" style="margin-bottom:10px">
+          <div><label class="fl">Code</label>
+            <input id="genCode" placeholder="PROMO100" style="text-transform:uppercase;font-family:'Courier New',monospace;font-weight:700">
+            <button class="btn ghost small" style="margin-top:6px" onclick="genRandomCode()"><i class="fa-solid fa-dice"></i> Random</button>
+          </div>
+          <div><label class="fl">Amount (₹)</label><input id="genAmount" type="number" min="1"></div>
+        </div>
+        <div style="margin-bottom:10px">
+          <label class="fl">Max Uses</label>
+          <input id="genMaxUses" type="number" min="1" value="1">
+        </div>
+        <button class="btn block" onclick="staffGenerateCode()"><i class="fa-solid fa-magic"></i> Generate</button>
+      </div>
+      <div class="card">
+        <h3><i class="fa-solid fa-ticket"></i> Active Codes</h3>
+        <div id="redeemList"></div>
+      </div>
+    </div>
+
+    <!-- WALLET -->
+    <div class="tab" id="tab-wallet">
+      <div class="balance-hero">
+        <div class="icon"><i class="fa-solid fa-wallet"></i></div>
+        <div class="lbl">Available Balance</div>
+        <div class="val">₹<span id="staffBalWallet">0</span></div>
+      </div>
+      <div class="card">
+        <h3><i class="fa-solid fa-arrow-up-from-bracket"></i> Withdraw Funds</h3>
+        <div class="info-note">
+          <i class="fa-solid fa-circle-info"></i>
+          Withdraw request admin ke paas jayegi. Approve hone ke baad paisa UPI pe transfer hoga.
+        </div>
+        <div style="margin-bottom:10px"><label class="fl">Amount (₹)</label>
+          <input type="number" id="swAmount" placeholder="Minimum ₹50"></div>
+        <div style="margin-bottom:10px"><label class="fl">Your UPI ID</label>
+          <input type="text" id="swUpi" placeholder="yourname@upi"></div>
+        <button class="btn block bad" onclick="submitWithdraw()"><i class="fa-solid fa-paper-plane"></i> Request Withdrawal</button>
+      </div>
+      <div class="card">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> My Withdrawals</h3>
+        <div id="withdrawList"></div>
+      </div>
+    </div>
+
+    <!-- SUPPORT -->
+    <div class="tab" id="tab-support">
+      <div class="card">
+        <h3><i class="fa-solid fa-headset"></i> Support Tickets</h3>
+        <div id="ticketList"></div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+    <div class="tab" id="tab-notifications">
+      <div class="card" style="margin-bottom:14px">
+        <h3><i class="fa-solid fa-paper-plane"></i> Send Notification</h3>
+        <div style="margin-bottom:10px"><label class="fl">Title</label>
+          <input id="notifTitle" placeholder="Notification title"></div>
+        <div style="margin-bottom:10px"><label class="fl">Message</label>
+          <textarea id="notifBody" rows="3" placeholder="Notification message..."></textarea></div>
+        <button class="btn block" onclick="sendNotification()"><i class="fa-solid fa-bullhorn"></i> Send to All Users</button>
+      </div>
+      <div class="card">
+        <h3><i class="fa-solid fa-bell"></i> Recent Notifications</h3>
+        <div id="notifList"></div>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="tab" id="tab-history">
+      <div class="card">
+        <h3><i class="fa-solid fa-calendar-days"></i> My Activity History</h3>
+        <div class="hist-date-row">
+          <input type="date" id="histDate">
+          <button class="btn ghost sm" onclick="setHistToday()"><i class="fa-solid fa-calendar-day"></i> Today</button>
+        </div>
+        <div id="histList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROOM MODAL -->
+<div class="modal" id="roomModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3><i class="fa-solid fa-door-open" style="color:#ea580c"></i> Set Room</h3>
+      <button class="modal-close" onclick="closeModal('roomModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p style="font-size:12px;color:var(--mut);margin-bottom:14px;font-weight:600">
+      Free Fire Room ID aur Password daalein.
+    </p>
+    <div style="margin-bottom:10px"><label class="fl">Room ID</label>
+      <input id="roomIdInput" placeholder="e.g. 1234567890"></div>
+    <div style="margin-bottom:14px"><label class="fl">Room Password</label>
+      <input id="roomPassInput" placeholder="e.g. abc123"></div>
+    <button class="btn warn block" onclick="saveRoom()"><i class="fa-solid fa-check"></i> Save Room</button>
+  </div>
+</div>
+
+<!-- PLAYERS MODAL -->
+<div class="modal" id="playersModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 id="playersTitle"><i class="fa-solid fa-trophy" style="color:#d97706"></i> Players & Winner</h3>
+      <button class="modal-close" onclick="closeModal('playersModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div style="background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.3);
+      border-radius:10px;padding:10px;margin-bottom:14px;font-size:12px;color:var(--gold);font-weight:800">
+      <i class="fa-solid fa-coins"></i> Prize Pool: <b>₹<span id="modalPrizePool">0</span></b>
+    </div>
+    <div id="modalPlayersList"></div>
+    <div id="payoutSection" style="display:none">
+      <label class="fl" style="margin-top:14px">Prize Payout</label>
+      <div class="payout-choice">
+        <div class="payout-opt active" id="opt100" onclick="setPayout(100)">
+          <h5>100%</h5>
+          <p>Winner gets full prize</p>
+        </div>
+        <div class="payout-opt" id="opt80" onclick="setPayout(80)">
+          <h5>80%</h5>
+          <p>Cheating / No-show case</p>
+        </div>
+      </div>
+      <div style="background:var(--card2);border:1px solid var(--line);border-radius:10px;
+        padding:12px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;font-weight:700">
+          <span style="color:var(--mut)">Winner Gets:</span>
+          <b style="color:var(--ok)">₹<span id="calcWinner">0</span></b>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700">
+          <span style="color:var(--mut)">Platform Cut:</span>
+          <b style="color:var(--bad)">₹<span id="calcCut">0</span></b>
+        </div>
+      </div>
+      <button class="btn ok block" onclick="confirmWinner()">
+        <i class="fa-solid fa-crown"></i> Confirm & Pay Winner
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- BALANCE MODAL -->
+<div class="modal" id="balanceModal">
+  <div class="modal-content">
+    <div class="modal-head">
+      <h3 id="balanceModalTitle">Manage Balance</h3>
+      <button class="modal-close" onclick="closeModal('balanceModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div style="text-align:center;margin-bottom:14px;padding:14px;
+      background:var(--card2);border:1px solid var(--line);border-radius:10px">
+      <div style="font-size:11px;color:var(--mut);letter-spacing:1px;text-transform:uppercase;font-weight:700">Current Balance</div>
+      <div style="font-size:26px;font-weight:900;margin-top:4px;color:var(--p1)" id="balanceModalCurrent">₹0</div>
+    </div>
+    <div class="grid-2" style="margin-bottom:10px">
+      <div>
+        <label class="fl">Action</label>
+        <select id="balAction">
+          <option value="credit">⬆️ Credit</option>
+          <option value="debit">⬇️ Debit</option>
+        </select>
+      </div>
+      <div><label class="fl">Amount (₹)</label><input type="number" id="balAmount" min="1"></div>
+    </div>
+    <div style="margin-bottom:14px"><label class="fl">Reason</label>
+      <input id="balReason" placeholder="e.g. Bonus, correction"></div>
+    <button class="btn block" onclick="applyBalance()"><i class="fa-solid fa-check"></i> Apply</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* ============================================================
+   FIREBASE — SAME CONFIG AS ADMIN PANEL
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyCbhIqlFGbiNqBKnItqlv9PASDTBNu4-_A",
+  authDomain: "tournament-5-4ab01.firebaseapp.com",
+  databaseURL: "https://tournament-5-4ab01-default-rtdb.firebaseio.com",
+  projectId: "tournament-5-4ab01",
+  storageBucket: "tournament-5-4ab01.firebasestorage.app",
+  messagingSenderId: "614943615256",
+  appId: "1:614943615256:android:735df96ae0e3220cb4966d"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const qsa = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s==null?'':s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+  .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+
+function toast(msg, type) {
+  const t = $('toast'); t.textContent = msg;
+  t.className = 'on ' + (type || 'ok');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => { t.className = ''; }, 3000);
+}
+function money(n) {
+  return '₹' + (Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+}
+function toDate(v) {
+  if (!v) return null;
+  if (v.toDate && typeof v.toDate === 'function') return v.toDate();
+  if (v instanceof Date) return v;
+  if (typeof v === 'number') return new Date(v);
+  const d = new Date(v); return isNaN(d) ? null : d;
+}
+function fmtDate(v) {
+  const d = toDate(v); if (!d) return '—';
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  let h = d.getHours(), ap = h>=12?'PM':'AM'; h = h%12||12;
+  const m = String(d.getMinutes()).padStart(2,'0');
+  return d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear()+', '+
+    String(h).padStart(2,'0')+':'+m+' '+ap;
+}
+function localToISO(s) { if (!s) return ''; const d = new Date(s); return isNaN(d)?'':d.toISOString(); }
+function randCode(len) {
+  const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = ''; for (let i=0;i<len;i++) s += c[Math.floor(Math.random()*c.length)];
+  return s;
+}
+function openModal(id) { $(id).classList.add('active'); }
+function closeModal(id) { $(id).classList.remove('active'); }
+window.closeModal = closeModal;
+
+function fileToBase64(file, maxSize = 800, quality = 0.75) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) return reject(new Error('Not an image'));
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let { width, height } = img;
+        if (width > maxSize || height > maxSize) {
+          if (width > height) { height = Math.round(height * maxSize / width); width = maxSize; }
+          else { width = Math.round(width * maxSize / height); height = maxSize; }
+        }
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        let b64 = canvas.toDataURL('image/jpeg', quality);
+        if (b64.length > 800000) b64 = canvas.toDataURL('image/jpeg', 0.55);
+        resolve(b64);
+      };
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const ST = {
+  staff: null,           // { uid, name, email, permissions:[], balance, ... }
+  tournaments: [],
+  users: [],
+  userMap: {},
+  tickets: [],
+  redeemCodes: [],
+  notifications: [],
+  transactions: [],
+  myFilter: 'all',
+  cmBase64: '',
+  selectedRoomMatch: null,
+  selectedWinnerMatch: null,
+  selectedWinnerPlayer: null,
+  payoutPct: 100,
+  listeners: [],
+  statusListeners: []
+};
+
+/* ============================================================
+   PERMISSIONS
+   ============================================================ */
+function hasPerm(perm) {
+  if (!ST.staff) return false;
+  if (!perm) return true;
+  return (ST.staff.permissions || []).includes(perm);
+}
+function canViewTournament() {
+  if (!ST.staff) return false;
+  return ['tournaments','match_create','match_pickup','winner_select']
+    .some(p => hasPerm(p));
+}
+
+/* ============================================================
+   LOGIN — Firebase Auth + Firestore
+   ============================================================ */
+$('loginBtn').addEventListener('click', doLogin);
+$('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('loginEmail').addEventListener('keydown', e => { if (e.key === 'Enter') $('loginPass').focus(); });
+
+function showLoginHelp(html) {
+  const h = $('loginHelp'); h.innerHTML = html; h.style.display = 'block';
+}
+
+async function doLogin() {
+  const email = $('loginEmail').value.trim().toLowerCase();
+  const pass = $('loginPass').value;
+  $('loginHelp').style.display = 'none';
+
+  if (!email || !pass) return toast('Email aur password daalein', 'bad');
+
+  const btn = $('loginBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking...';
+
+  try {
+    // Step 1: Firebase Auth login
+    const cred = await auth.signInWithEmailAndPassword(email, pass);
+    const uid = cred.user.uid;
+
+    // Step 2: Firestore staff check
+    const userDoc = await db.collection('users').doc(uid).get();
+    if (!userDoc.exists) {
+      await auth.signOut();
+      showLoginHelp('<b>❌ Account not found</b><br>Firestore me staff record nahi mila.');
+      return toast('Staff account not found', 'bad');
+    }
+
+    const data = userDoc.data();
+    if (!data.isStaff || data.role !== 'staff') {
+      await auth.signOut();
+      showLoginHelp('<b>❌ Not a staff account</b><br>Ye account staff role me nahi hai.');
+      return toast('Not a staff account', 'bad');
+    }
+
+    if (data.blocked) {
+      await auth.signOut();
+      showLoginHelp('<b>🚫 Account blocked</b><br>Admin ne ye account block kar diya hai.');
+      return toast('Account blocked', 'bad');
+    }
+
+    // Success
+    ST.staff = { uid, ...data };
+    $('loginPass').value = '';
+    startSession();
+    toast('Welcome, ' + (data.name || 'Staff'), 'ok');
+
+  } catch (e) {
+    const map = {
+      'auth/user-not-found': '❌ Email not registered. Pehle admin panel se staff create karein.',
+      'auth/wrong-password': '❌ Password galat hai.',
+      'auth/invalid-credential': '❌ Email ya password galat hai.',
+      'auth/invalid-email': '❌ Email invalid hai.',
+      'auth/too-many-requests': '⚠️ Too many attempts. Thodi der baad try karein.',
+      'auth/network-request-failed': '📶 Network error. Internet check karein.'
+    };
+    showLoginHelp(map[e.code] || ('Error: ' + (e.message || 'Login failed')));
+    toast('Login failed', 'bad');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Login';
+  }
+}
+
+/* ============================================================
+   SESSION START / RESTORE
+   ============================================================ */
+auth.onAuthStateChanged(async (user) => {
+  if (!user) {
+    // Not logged in
+    $('loader').style.display = 'none';
+    return;
+  }
+
+  // Already logged in — verify staff
+  try {
+    const userDoc = await db.collection('users').doc(user.uid).get();
+    if (userDoc.exists) {
+      const data = userDoc.data();
+      if (data.isStaff && data.role === 'staff' && !data.blocked) {
+        if (!ST.staff) {
+          ST.staff = { uid: user.uid, ...data };
+          startSession();
+        }
+        return;
+      }
+    }
+    // Not staff — sign out
+    await auth.signOut();
+  } catch (e) {
+    console.error('auth restore', e);
+    $('loader').style.display = 'none';
+  }
+});
+
+function startSession() {
+  $('loader').style.display = 'none';
+  $('loginScreen').classList.remove('active');
+  $('staff-app').classList.add('active');
+
+  $('staffNameTop').textContent = ST.staff.name || 'Staff';
+  $('staffEmailTop').textContent = ST.staff.email || '';
+  $('staffAvatar').textContent = (ST.staff.name || 'S').charAt(0).toUpperCase();
+  $('staffBalTop').textContent = ST.staff.balance || 0;
+  $('staffBalWallet').textContent = ST.staff.balance || 0;
+
+  // Set today's date for history
+  $('histDate').value = new Date().toISOString().split('T')[0];
+
+  applyTabPermissions();
+  switchTab(defaultTab());
+  startRealtimeListeners();
+}
+
+function defaultTab() {
+  if (hasPerm('match_pickup')) return 'available';
+  if (hasPerm('match_create')) return 'create';
+  if (hasPerm('users')) return 'users';
+  if (hasPerm('redeem')) return 'redeem';
+  if (hasPerm('support')) return 'support';
+  if (hasPerm('notifications')) return 'notifications';
+  return 'wallet';
+}
+
+function applyTabPermissions() {
+  qsa('.nav-tab').forEach(tab => {
+    const perm = tab.dataset.perm;
+    const visible = !perm || hasPerm(perm);
+    tab.style.display = visible ? '' : 'none';
+  });
+}
+
+async function logout() {
+  if (!confirm('Logout?')) return;
+  cleanupListeners();
+  ST.staff = null;
+  await auth.signOut();
+  $('staff-app').classList.remove('active');
+  $('loginScreen').classList.add('active');
+  toast('Logged out', 'ok');
+}
+
+/* ============================================================
+   TAB SWITCHING
+   ============================================================ */
+function switchTab(tab) {
+  // Permission check
+  const permMap = {
+    available: 'match_pickup', my: 'match_pickup',
+    create: 'match_create', users: 'users', redeem: 'redeem',
+    support: 'support', notifications: 'notifications'
+  };
+  const required = permMap[tab];
+  if (required && !hasPerm(required)) {
+    return toast('Access denied: permission nahi hai', 'bad');
+  }
+
+  qsa('.tab').forEach(t => t.classList.remove('active'));
+  qsa('.nav-tab').forEach(n => n.classList.remove('active'));
+  $('tab-' + tab)?.classList.add('active');
+  qsa('.nav-tab').forEach(n => {
+    if (n.dataset.tab === tab) n.classList.add('active');
+  });
+
+  if (tab === 'users') loadUsers();
+  if (tab === 'redeem') loadRedeemCodes();
+  if (tab === 'support') loadTickets();
+  if (tab === 'notifications') loadNotifications();
+  if (tab === 'history') loadHistory();
+  if (tab === 'wallet') loadWithdrawals();
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+window.switchTab = switchTab;
+
+qsa('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+});
+
+/* ============================================================
+   REALTIME LISTENERS
+   ============================================================ */
+function cleanupListeners() {
+  ST.listeners.forEach(u => { try { u(); } catch(e) {} });
+  ST.statusListeners.forEach(u => { try { u(); } catch(e) {} });
+  ST.listeners = [];
+  ST.statusListeners = [];
+}
+
+function startRealtimeListeners() {
+  cleanupListeners();
+
+  // Staff balance realtime
+  const unsubStaff = db.collection('users').doc(ST.staff.uid).onSnapshot(snap => {
+    if (!snap.exists) { toast('Account removed', 'bad'); logout(); return; }
+    const data = snap.data();
+    if (data.blocked) { toast('Account blocked', 'bad'); logout(); return; }
+    ST.staff = { uid: ST.staff.uid, ...data };
+    $('staffBalTop').textContent = data.balance || 0;
+    $('staffBalWallet').textContent = data.balance || 0;
+    applyTabPermissions();
+  });
+  ST.statusListeners.push(unsubStaff);
+
+  // Tournaments realtime
+  const unsubTour = db.collection('tournaments').onSnapshot(snap => {
+    ST.tournaments = [];
+    snap.forEach(d => ST.tournaments.push({ id: d.id, ...d.data() }));
+    renderAvailable();
+    renderMyMatches();
+  }, err => console.error('tournaments', err));
+  ST.listeners.push(unsubTour);
+}
+
+/* ============================================================
+   MATCH HELPERS
+   ============================================================ */
+function isAdminCreated(m) {
+  return !m.createdBy;
+}
+
+function isAvailable(m) {
+  if (!ST.staff) return false;
+  if (m.pickedBy) return false;
+  if (m.status === 'completed' || m.status === 'cancelled') return false;
+  if (m.createdBy && m.createdBy === ST.staff.uid) return false;
+  return true;
+}
+
+function isMine(m) {
+  return ST.staff && m.pickedBy === ST.staff.uid;
+}
+
+function getMatchTs(m) {
+  const d = toDate(m.dateTime);
+  return d ? d.getTime() : 0;
+}
+
+function sortMatches(list) {
+  const now = Date.now();
+  return list.slice().sort((a, b) => {
+    const aTs = getMatchTs(a), bTs = getMatchTs(b);
+    if (aTs === 0 && bTs === 0) return 0;
+    if (aTs === 0) return 1;
+    if (bTs === 0) return -1;
+    const aFuture = aTs > now, bFuture = bTs > now;
+    if (aFuture && !bFuture) return -1;
+    if (!aFuture && bFuture) return 1;
+    if (aFuture) return aTs - bTs;
+    return bTs - aTs;
+  });
+}
+
+function getStatusBadge(m) {
+  const st = m.status || 'upcoming';
+  if (st === 'completed') return '<span class="match-badge completed"><i class="fa-solid fa-circle-check" style="font-size:9px"></i> Completed</span>';
+  if (st === 'live') return '<span class="match-badge live"><i class="fa-solid fa-circle" style="font-size:8px"></i> LIVE</span>';
+  if (st === 'cancelled') return '<span class="match-badge cancelled"><i class="fa-solid fa-xmark" style="font-size:9px"></i> Cancelled</span>';
+  return '<span class="match-badge upcoming"><i class="fa-solid fa-clock" style="font-size:9px"></i> Upcoming</span>';
+}
+
+function joinedCount(m) {
+  // filledSlots maintained by user panel; fallback to joined object (old schema)
+  const fs = Number(m.filledSlots);
+  if (!isNaN(fs) && fs > 0) return fs;
+  if (m.joined && typeof m.joined === 'object') return Object.keys(m.joined).length;
+  return 0;
+}
+
+/* ============================================================
+   AVAILABLE MATCHES
+   ============================================================ */
+function renderAvailable() {
+  const list = sortMatches(ST.tournaments.filter(isAvailable));
+  $('cntAvail').textContent = list.length;
+
+  const box = $('availableList');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty"><i class="fa-solid fa-inbox"></i><p>Koi available match nahi hai.<br>Admin ya doosre staff jab naya match add karenge tab yahan dikhega.</p></div>';
+    return;
+  }
+
+  const canPickup = hasPerm('match_pickup');
+  const now = Date.now();
+
+  box.innerHTML = list.map(m => {
+    const safeTitle = esc(m.name || 'Untitled');
+    const imgSrc = m.banner || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500';
+    const admin = isAdminCreated(m);
+    const creatorName = admin ? 'Admin' : (m.createdByName || 'Staff');
+    const creatorBadge = admin ? 'admin' : '';
+    const startTs = getMatchTs(m);
+    const isPast = startTs && startTs < now;
+    const fee = Number(m.entryFee) || 0;
+    const prize = Number(m.prizePool) || 0;
+    const perKill = Number(m.perKill) || 0;
+    const slots = Number(m.totalSlots) || 0;
+    const joined = joinedCount(m);
+
+    const pickupBtn = canPickup
+      ? `<button class="btn ${isPast ? 'warn' : ''} block" onclick="pickupMatch('${m.id}', this)">
+           <i class="fa-solid fa-hand"></i> ${isPast ? 'Pick Up (Past Time)' : 'Pick Up Match'}
+         </button>`
+      : '<button class="btn block" disabled style="opacity:.5;cursor:not-allowed"><i class="fa-solid fa-lock"></i> No Permission</button>';
+
+    return `
+      <div class="match-item" ${isPast ? 'style="opacity:.75"' : ''}>
+        <span class="match-badge ${creatorBadge}">${admin ? '👑 Admin' : '👤 Staff'}</span>
+        <img src="${esc(imgSrc)}" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500'">
+        <div class="match-body">
+          <h4>${safeTitle}</h4>
+          <div class="creator-line"><i class="fa-solid fa-user-pen"></i> By: <b>${esc(creatorName)}</b></div>
+          <div class="match-meta">
+            <span class="chip"><i class="fa-solid fa-ticket"></i> Entry: <b>${fee > 0 ? money(fee) : 'FREE'}</b></span>
+            <span class="chip"><i class="fa-solid fa-trophy"></i> Prize: <b>${money(prize)}</b></span>
+            ${perKill > 0 ? `<span class="chip"><i class="fa-solid fa-crosshairs"></i> Kill: <b>${money(perKill)}</b></span>` : ''}
+            <span class="chip"><i class="fa-solid fa-users"></i> ${joined}/${slots}</span>
+            <span class="chip"><i class="fa-solid fa-gamepad"></i> ${esc(m.mode || 'Solo')}</span>
+            <span class="chip ${isPast ? 'past' : ''}"><i class="fa-solid fa-calendar"></i> ${fmtDate(m.dateTime)}</span>
+          </div>
+          ${pickupBtn}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+window.pickupMatch = async (matchId, btn) => {
+  if (!hasPerm('match_pickup')) return toast('Permission nahi hai', 'bad');
+  const m = ST.tournaments.find(x => x.id === matchId);
+  if (!m) return toast('Match not found', 'bad');
+  if (!confirm('Is match ko pick up karna chahte hain?\n\nPick up ke baad ye aapke "My Matches" me chala jayega.')) return;
+
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Picking...'; }
+
+  try {
+    // Use transaction to prevent race condition
+    const matchRef = db.collection('tournaments').doc(matchId);
+    const result = await db.runTransaction(async (tx) => {
+      const doc = await tx.get(matchRef);
+      if (!doc.exists) throw new Error('Match deleted');
+      const data = doc.data();
+      if (data.pickedBy) throw new Error('Already picked');
+      if (data.status === 'completed' || data.status === 'cancelled') throw new Error('Match closed');
+      if (data.createdBy === ST.staff.uid) throw new Error('Cannot pick own match');
+      tx.update(matchRef, {
+        pickedBy: ST.staff.uid,
+        pickedByName: ST.staff.name || 'Staff',
+        pickedAt: new Date().toISOString()
+      });
+      return true;
+    });
+
+    // Log activity
+    db.collection('staff_logs').add({
+      staffUid: ST.staff.uid, staffName: ST.staff.name,
+      type: 'match_pickup', matchId, matchTitle: m.name || 'Match',
+      time: new Date().toISOString()
+    }).catch(()=>{});
+
+    toast('Match picked up! ✔', 'ok');
+    switchTab('my');
+  } catch (e) {
+    toast('Failed: ' + (e.message || 'Try again'), 'bad');
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.remove('warn');
+      btn.classList.add('bad');
+      btn.innerHTML = '<i class="fa-solid fa-lock"></i> Not Available';
+    }
+  }
+};
+
+/* ============================================================
+   MY MATCHES
+   ============================================================ */
+function setMyFilter(f) {
+  ST.myFilter = f;
+  qsa('#tab-my .filter-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.filter === f);
+  });
+  renderMyMatches();
+}
+window.setMyFilter = setMyFilter;
+
+function renderMyMatches() {
+  const mine = sortMatches(ST.tournaments.filter(isMine));
+  $('cntMy').textContent = mine.length;
+
+  // Counts
+  const cntAll = mine.length;
+  const cntUp = mine.filter(m => (m.status || 'upcoming') === 'upcoming').length;
+  const cntLive = mine.filter(m => m.status === 'live').length;
+  const cntDone = mine.filter(m => m.status === 'completed').length;
+  if ($('cntAll')) $('cntAll').textContent = cntAll;
+  if ($('cntUpcoming')) $('cntUpcoming').textContent = cntUp;
+  if ($('cntLive')) $('cntLive').textContent = cntLive;
+  if ($('cntCompleted')) $('cntCompleted').textContent = cntDone;
+
+  const filtered = ST.myFilter === 'all' ? mine
+    : mine.filter(m => (m.status || 'upcoming') === ST.myFilter);
+
+  const box = $('myList');
+  if (!mine.length) {
+    box.innerHTML = '<div class="empty"><i class="fa-solid fa-list-check"></i><p>Abhi koi match pick up nahi kiya.<br>Available tab se matches pick up karein.</p></div>';
+    return;
+  }
+  if (!filtered.length) {
+    const lbl = { upcoming:'Upcoming', live:'Live', completed:'Completed' }[ST.myFilter] || '';
+    box.innerHTML = `<div class="empty"><i class="fa-solid fa-inbox"></i><p>Is filter me koi <b>${lbl}</b> match nahi hai.</p></div>`;
+    return;
+  }
+
+  const canManage = hasPerm('match_pickup');
+  const canWin = hasPerm('winner_select');
+
+  box.innerHTML = filtered.map(m => {
+    const safeTitle = esc(m.name || 'Untitled');
+    const imgSrc = m.banner || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500';
+    const status = m.status || 'upcoming';
+    const isCompleted = status === 'completed';
+    const isCancelled = status === 'cancelled';
+    const hasRoom = m.roomId && m.roomPass;
+    const fee = Number(m.entryFee) || 0;
+    const prize = Number(m.prizePool) || 0;
+    const slots = Number(m.totalSlots) || 0;
+    const joined = joinedCount(m);
+
+    // Room box
+    const roomHtml = hasRoom && !isCancelled ? `
+      <div class="room-box">
+        <div class="row"><span>Room ID:</span><b>${esc(m.roomId)}</b></div>
+        <div class="row"><span>Password:</span><b>${esc(m.roomPass)}</b></div>
+      </div>` : '';
+
+    // Winner box
+    const winnerHtml = isCompleted && m.winnerName ? `
+      <div class="winner-info">
+        <i class="fa-solid fa-crown"></i>
+        <h5>Winner</h5>
+        <p>${esc(m.winnerName)}</p>
+        <small>Prize: ${money(m.winnerPrize || prize)}</small>
+      </div>` : '';
+
+    // Action buttons
+    const btns = [];
+    if (!isCompleted && !isCancelled) {
+      if (status === 'upcoming' && canManage) {
+        btns.push(`<button class="btn sm" onclick="startMatch('${m.id}')"><i class="fa-solid fa-play"></i> Start</button>`);
+      }
+      if (canManage) {
+        btns.push(`<button class="btn warn sm" onclick="openRoomModal('${m.id}')"><i class="fa-solid fa-door-open"></i> ${hasRoom ? 'Update Room' : 'Set Room'}</button>`);
+      }
+      if (canManage || canWin) {
+        const lbl = canWin ? 'Players & Winner' : 'Players';
+        btns.push(`<button class="btn sm" style="background:linear-gradient(90deg,#a855f7,#c084fc)" onclick="openPlayersModal('${m.id}')"><i class="fa-solid fa-trophy"></i> ${lbl}</button>`);
+      }
+    }
+    const actionsHtml = btns.length ? `<div class="status-action-row">${btns.join('')}</div>` : '';
+
+    return `
+      <div class="match-item">
+        ${getStatusBadge(m)}
+        <img src="${esc(imgSrc)}" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=500'">
+        <div class="match-body">
+          <h4>${safeTitle}</h4>
+          <div class="match-meta">
+            <span class="chip"><i class="fa-solid fa-ticket"></i> Entry: <b>${fee > 0 ? money(fee) : 'FREE'}</b></span>
+            <span class="chip"><i class="fa-solid fa-trophy"></i> Prize: <b>${money(prize)}</b></span>
+            <span class="chip"><i class="fa-solid fa-users"></i> ${joined}/${slots}</span>
+            <span class="chip"><i class="fa-solid fa-calendar"></i> ${fmtDate(m.dateTime)}</span>
+          </div>
+          ${roomHtml}
+          ${winnerHtml}
+          ${actionsHtml}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   START MATCH (upcoming → live)
+   ============================================================ */
+window.startMatch = async (id) => {
+  if (!hasPerm('match_pickup')) return toast('Permission nahi hai', 'bad');
+  const m = ST.tournaments.find(x => x.id === id);
+  if (!m) return toast('Match not found', 'bad');
+  if (m.status === 'live') return toast('Already LIVE', 'bad');
+  if (m.status === 'completed') return toast('Already completed', 'bad');
+
+  const hasRoom = m.roomId && m.roomPass;
+  let msg = 'Match ko START (LIVE) karna hai?';
+  if (!hasRoom) msg += '\n\n⚠️ Room set nahi hai. Room ke bina players join nahi kar payenge.';
+  if (!confirm(msg)) return;
+
+  try {
+    await db.collection('tournaments').doc(id).update({
+      status: 'live',
+      liveStartedAt: new Date().toISOString(),
+      liveStartedBy: ST.staff.uid,
+      liveStartedByName: ST.staff.name
+    });
+    db.collection('staff_logs').add({
+      staffUid: ST.staff.uid, staffName: ST.staff.name,
+      type: 'match_started', matchId: id, matchTitle: m.name || 'Match',
+      time: new Date().toISOString()
+    }).catch(()=>{});
+    toast('🔴 Match is now LIVE!', 'ok');
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+};
+
+/* ============================================================
+   ROOM MODAL
+   ============================================================ */
+window.openRoomModal = (id) => {
+  if (!hasPerm('match_pickup')) return toast('Permission nahi hai', 'bad');
+  const m = ST.tournaments.find(x => x.id === id);
+  if (!m) return;
+  ST.selectedRoomMatch = m;
+  $('roomIdInput').value = m.roomId || '';
+  $('roomPassInput').value = m.roomPass || '';
+  openModal('roomModal');
+};
+
+window.saveRoom = async () => {
+  if (!hasPerm('match_pickup')) return toast('Permission nahi hai', 'bad');
+  if (!ST.selectedRoomMatch) return;
+  const roomId = $('roomIdInput').value.trim();
+  const roomPass = $('roomPassInput').value.trim();
+  if (!roomId || !roomPass) return toast('Donon fields fill karein', 'bad');
+
+  try {
+    await db.collection('tournaments').doc(ST.selectedRoomMatch.id).update({
+      roomId, roomPass,
+      roomOpenTime: new Date().toISOString(),
+      roomSetAt: new Date().toISOString(),
+      roomSetBy: ST.staff.uid
+    });
+    db.collection('staff_logs').add({
+      staffUid: ST.staff.uid, staffName: ST.staff.name,
+      type: 'room_set', matchId: ST.selectedRoomMatch.id,
+      matchTitle: ST.selectedRoomMatch.name || 'Match',
+      time: new Date().toISOString()
+    }).catch(()=>{});
+    toast('Room saved ✔', 'ok');
+    closeModal('roomModal');
+    ST.selectedRoomMatch = null;
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+};
+
+/* ============================================================
+   PLAYERS & WINNER
+   ============================================================ */
+window.openPlayersModal = async (id) => {
+  if (!hasPerm('match_pickup') && !hasPerm('winner_select')) {
+    return toast('Permission nahi hai', 'bad');
+  }
+  const m = ST.tournaments.find(x => x.id === id);
+  if (!m) return;
+  ST.selectedWinnerMatch = m;
+  ST.selectedWinnerPlayer = null;
+  ST.payoutPct = 100;
+
+  $('modalPrizePool').textContent = Number(m.prizePool) || 0;
+  $('playersTitle').innerHTML = `<i class="fa-solid fa-trophy" style="color:#d97706"></i> ${esc(m.name || 'Match')}`;
+  $('modalPlayersList').innerHTML = '<div class="empty" style="padding:20px"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading players...</p></div>';
+  openModal('playersModal');
+
+  try {
+    const joinsSnap = await db.collection('joins').where('tournamentId', '==', id).get();
+    const joins = [];
+    joinsSnap.forEach(d => joins.push({ id: d.id, ...d.data() }));
+
+    const canWin = hasPerm('winner_select');
+    const isCompleted = m.status === 'completed';
+
+    if (!joins.length) {
+      $('modalPlayersList').innerHTML = '<div class="empty" style="padding:20px"><i class="fa-solid fa-users"></i><p>Abhi koi player join nahi hua.</p></div>';
+      $('payoutSection').style.display = 'none';
+      return;
+    }
+
+    // Load user data for names
+    const userDocs = await Promise.all(
+      joins.map(j => db.collection('users').doc(j.uid).get().catch(() => null))
+    );
+    const userMap = {};
+    userDocs.forEach(d => { if (d && d.exists) userMap[d.id] = d.data(); });
+
+    ST._playersData = joins.map(j => ({ ...j, ...(userMap[j.uid] || {}) }));
+
+    let html = '';
+    ST._playersData.forEach((p, i) => {
+      const isWinner = p.result === 'winner' || m.winnerUid === p.uid;
+      html += `
+        <div class="player-card ${isWinner ? 'selected' : ''}" id="pl_${i}"
+          ${canWin && !isCompleted ? `onclick="selectPlayer(${i})" style="cursor:pointer"` : ''}>
+          <div class="player-top">
+            <div class="player-info">
+              <b>${esc(p.name || p.ign || 'Unknown')} ${isWinner ? '👑' : ''}</b>
+              <p>IGN: ${esc(p.ign || 'N/A')}</p>
+              <small>UID: ${esc(p.ffuid || 'N/A')}</small>
+            </div>
+            ${canWin && !isCompleted ? '<div class="player-radio"><i class="fa-solid fa-check"></i></div>' : ''}
+          </div>
+        </div>`;
+    });
+    $('modalPlayersList').innerHTML = html;
+
+    if (canWin && !isCompleted && m.status !== 'cancelled') {
+      $('payoutSection').style.display = 'block';
+      $('opt100').classList.add('active');
+      $('opt80').classList.remove('active');
+      updatePayoutCalc();
+    } else {
+      $('payoutSection').style.display = 'none';
+    }
+  } catch (e) {
+    $('modalPlayersList').innerHTML = `<div class="empty" style="padding:20px;color:var(--bad)">Failed: ${esc(e.message)}</div>`;
+  }
+};
+
+window.selectPlayer = (idx) => {
+  if (!hasPerm('winner_select')) return;
+  const p = (ST._playersData || [])[idx];
+  if (!p) return;
+  ST.selectedWinnerPlayer = p;
+  qsa('#modalPlayersList .player-card').forEach((el, i) => {
+    el.classList.toggle('selected', i === idx);
+  });
+};
+
+window.setPayout = (pct) => {
+  ST.payoutPct = pct;
+  $('opt100').classList.toggle('active', pct === 100);
+  $('opt80').classList.toggle('active', pct === 80);
+  updatePayoutCalc();
+};
+
+function updatePayoutCalc() {
+  if (!ST.selectedWinnerMatch) return;
+  const prize = Number(ST.selectedWinnerMatch.prizePool) || 0;
+  const win = Math.floor(prize * ST.payoutPct / 100);
+  $('calcWinner').textContent = win;
+  $('calcCut').textContent = prize - win;
+}
+
+window.confirmWinner = async () => {
+  if (!hasPerm('winner_select')) return toast('Permission nahi hai', 'bad');
+  if (!ST.selectedWinnerPlayer) return toast('Pehle winner select karein', 'bad');
+  if (!ST.selectedWinnerMatch) return;
+
+  const m = ST.selectedWinnerMatch;
+  const p = ST.selectedWinnerPlayer;
+  if (m.status === 'completed') return toast('Match already completed', 'bad');
+  if (m.status === 'cancelled') return toast('Match cancelled hai', 'bad');
+
+  const prize = Number(m.prizePool) || 0;
+  if (prize <= 0) return toast('Prize pool 0 hai', 'bad');
+
+  const winAmount = Math.floor(prize * ST.payoutPct / 100);
+  const cut = prize - winAmount;
+
+  const ok = confirm(
+    `Winner: ${p.name || p.ign || 'Player'}\n` +
+    `Prize: ${money(prize)}\n` +
+    `Winner Gets: ${money(winAmount)} (${ST.payoutPct}%)\n` +
+    `Platform Cut: ${money(cut)}\n\n` +
+    `Confirm & credit ${money(winAmount)} to winner?`
+  );
+  if (!ok) return;
+
+  try {
+    // Credit winner
+    await db.collection('users').doc(p.uid).update({
+      balance: firebase.firestore.FieldValue.increment(winAmount),
+      totalWins: firebase.firestore.FieldValue.increment(1),
+      totalEarnings: firebase.firestore.FieldValue.increment(winAmount)
+    });
+
+    // Log transaction
+    await db.collection('transactions').add({
+      uid: p.uid, type: 'winning', amount: winAmount,
+      title: '🏆 Prize: ' + (m.name || 'Match'),
+      status: 'success',
+      time: new Date().toISOString(),
+      tournamentId: m.id,
+      byStaff: ST.staff.name
+    });
+
+    // Update join record
+    await db.collection('joins').doc(p.id).update({
+      result: 'winner', prizeWon: winAmount
+    });
+
+    // Update match
+    await db.collection('tournaments').doc(m.id).update({
+      status: 'completed',
+      winnerUid: p.uid,
+      winnerName: p.name || p.ign || 'Player',
+      winnerPrize: winAmount,
+      winnerPercentage: ST.payoutPct,
+      vanishedAmount: cut,
+      completedAt: new Date().toISOString(),
+      completedBy: ST.staff.uid
+    });
+
+    // Notify winner
+    await db.collection('notifications').add({
+      title: '🎉 You Won: ' + (m.name || 'Match'),
+      body: money(winAmount) + ' credited to your wallet.',
+      time: new Date().toISOString(),
+      read: false,
+      targetUids: [p.uid]
+    });
+
+    // Staff log
+    db.collection('staff_logs').add({
+      staffUid: ST.staff.uid, staffName: ST.staff.name,
+      type: 'winner_declared',
+      matchId: m.id, matchTitle: m.name || 'Match',
+      winnerName: p.name || p.ign || 'Player',
+      prizeAmount: winAmount, cutAmount: cut,
+      percentage: ST.payoutPct,
+      time: new Date().toISOString()
+    }).catch(()=>{});
+
+    toast(`Winner declared! ${money(winAmount)} credited ✔`, 'ok');
+    closeModal('playersModal');
+    ST.selectedWinnerMatch = null;
+    ST.selectedWinnerPlayer = null;
+  } catch (e) {
+    toast('Failed: ' + e.message, 'bad');
+  }
+};
+
+/* ============================================================
+   CREATE MATCH
+   ============================================================ */
+window.previewCmImage = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  if (f.size > 5 * 1024 * 1024) return toast('Max 5MB', 'bad');
+  try {
+    const b64 = await fileToBase64(f, 800, 0.75);
+    ST.cmBase64 = b64;
+    $('cmImgPreview').src = b64;
+    $('cmImgPreview').style.display = 'block';
+  } catch (err) { toast('Upload failed: ' + err.message, 'bad'); }
+};
+
+window.staffCreateMatch = async () => {
+  if (!hasPerm('match_create')) return toast('Permission nahi hai', 'bad');
+
+  const name = $('cmName').value.trim();
+  const fee = Number($('cmFee').value) || 0;
+  const prize = Number($('cmPrize').value) || 0;
+  const perKill = Number($('cmPerKill').value) || 0;
+  const slots = Number($('cmSlots').value) || 48;
+  const mode = $('cmMode').value;
+  const map = $('cmMap').value;
+  const dateTimeLocal = $('cmDateTime').value;
+  const rules = $('cmRules').value.trim();
+
+  if (!name) return toast('Match name daalein', 'bad');
+  if (!dateTimeLocal) return toast('Date & time select karein', 'bad');
+  if (slots < 2) return toast('Minimum 2 slots', 'bad');
+
+  try {
+    const data = {
+      name, mode, map,
+      entryFee: fee, prizePool: prize, perKill,
+      totalSlots: slots, filledSlots: 0,
+      dateTime: localToISO(dateTimeLocal),
+      banner: ST.cmBase64 || '',
+      tags: [], rules,
+      status: 'upcoming',
+      createdAt: new Date().toISOString(),
+      createdBy: ST.staff.uid,
+      createdByName: ST.staff.name || 'Staff'
+    };
+
+    const ref = await db.collection('tournaments').add(data);
+
+    db.collection('staff_logs').add({
+      staffUid: ST.staff.uid, staffName: ST.staff.name,
+      type: 'match_created', matchId: ref.id, matchTitle: name,
+      time: new Date().toISOString()
+    }).catch(()=>{});
+
+    toast('Match created! ✔ Doosre staff pick up kar sakte hain.', 'ok');
+
+    // Reset form
+    ['cmName','cmFee','cmPrize','cmPerKill','cmSlots','cmDateTime'].forEach(id => $(id).value = '');
+    $('cmPerKill').value = '0';
+    $('cmSlots').value = '48';
+    $('cmRules').value = '1. No hacking.\n2. Join room 10 min before.\n3. Screen recording mandatory.\n4. Admin decision final.';
+    $('cmImage').value = '';
+    $('cmImgPreview').style.display = 'none';
+    ST.cmBase64 = '';
+
+    switchTab('available');
+  } catch (e) {
+    toast('Failed: ' + e.message, 'bad');
+  }
+};
+
+/* ============================================================
+   USERS
+   ============================================================ */
+async function loadUsers() {
+  if (!hasPerm('users')) return;
+  try {
+    const snap = await db.collection('users').get();
+    ST.users = [];
+    snap.forEach(d => {
+      const data = d.data();
+      if (data.isAdmin || data.isStaff) return;
+      ST.users.push({ id: d.id, ...data });
+    });
+    ST.userMap = {};
+    ST.users.forEach(u => ST.userMap[u.id] = u);
+    renderUsers();
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+}
+
+function renderUsers() {
+  const q = ($('userSearch')?.value || '').toLowerCase();
+  let list = ST.users;
+  if (q) list = list.filter(u =>
+    (u.name||'').toLowerCase().includes(q) ||
+    (u.ffuid||'').toLowerCase().includes(q) ||
+    (u.email||'').toLowerCase().includes(q) ||
+    (u.ign||'').toLowerCase().includes(q)
+  );
+
+  const tb = $('usersTbody');
+  if (!list.length) {
+    tb.innerHTML = '<tr><td colspan="5" class="empty">No users</td></tr>';
+    return;
+  }
+
+  tb.innerHTML = list.slice(0, 200).map(u => {
+    const flags = u.blocked
+      ? '<span class="badge b-blocked">Blocked</span>'
+      : '<span class="badge b-approved">Active</span>';
+    return `<tr>
+      <td><b>${esc(u.name || '—')}</b><br>
+        <span style="font-size:10px;color:var(--mut)">${esc(u.ign || '')}</span></td>
+      <td>${esc(u.ffuid || '—')}</td>
+      <td><b>${money(u.balance || 0)}</b></td>
+      <td>${flags}</td>
+      <td><button class="btn small" onclick="openBalance('${u.id}')">💰</button></td>
+    </tr>`;
+  }).join('');
+}
+
+$('userSearch')?.addEventListener('input', renderUsers);
+
+window.openBalance = (uid) => {
+  if (!hasPerm('users')) return toast('Permission nahi hai', 'bad');
+  const u = ST.users.find(x => x.id === uid);
+  if (!u) return;
+  ST._balanceUser = u;
+  $('balanceModalTitle').textContent = 'Manage Balance — ' + (u.name || 'User');
+  $('balanceModalCurrent').textContent = money(u.balance || 0);
+  $('balAction').value = 'credit';
+  $('balAmount').value = '';
+  $('balReason').value = '';
+  openModal('balanceModal');
+};
+
+window.applyBalance = async () => {
+  if (!hasPerm('users')) return toast('Permission nahi hai', 'bad');
+  const u = ST._balanceUser;
+  if (!u) return;
+  const action = $('balAction').value;
+  const amount = Number($('balAmount').value);
+  const reason = $('balReason').value.trim() || (action === 'credit' ? 'Staff credit' : 'Staff debit');
+
+  if (!amount || amount <= 0) return toast('Valid amount daalein', 'bad');
+  if (action === 'debit' && amount > (u.balance || 0)) return toast('Balance kam hai', 'bad');
+
+  try {
+    const delta = action === 'credit' ? amount : -amount;
+    await db.collection('users').doc(u.id).update({
+      balance: firebase.firestore.FieldValue.increment(delta)
+    });
+    await db.collection('transactions').add({
+      uid: u.id,
+      type: action === 'credit' ? 'admin_credit' : 'admin_debit',
+      amount: delta, title: reason,
+      status: 'success', time: new Date().toISOString(),
+      byStaff: ST.staff.name
+    });
+    toast(`${money(amount)} ${action === 'credit' ? 'credited' : 'debited'} ✔`, 'ok');
+    closeModal('balanceModal');
+    loadUsers();
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+};
+
+/* ============================================================
+   REDEEM CODES
+   ============================================================ */
+async function loadRedeemCodes() {
+  if (!hasPerm('redeem')) return;
+  try {
+    const snap = await db.collection('redeem_codes').get();
+    ST.redeemCodes = [];
+    snap.forEach(d => ST.redeemCodes.push({ id: d.id, ...d.data() }));
+    renderRedeem();
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+}
+
+function renderRedeem() {
+  const list = ST.redeemCodes.filter(r => r.type === 'admin')
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+
+  const box = $('redeemList');
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">Koi codes generate nahi hue</div>';
+    return;
+  }
+
+  box.innerHTML = list.slice(0, 50).map(r => {
+    const statusCls = r.status === 'used' ? 'b-done' : r.status === 'expired' ? 'b-rejected' : 'b-approved';
+    const statusText = r.status === 'used' ? 'USED' : r.status === 'expired' ? 'EXPIRED' : 'ACTIVE';
+    return `<div class="redeem-card">
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+        <div class="redeem-code">${esc(r.code)}</div>
+        <span class="badge ${statusCls}">${statusText}</span>
+      </div>
+      <div class="redeem-meta">
+        Amount: <b style="color:var(--p1)">${money(r.amount)}</b>
+        ${r.maxUses > 1 ? ' • Uses: ' + (r.usedCount||0) + '/' + r.maxUses : ''}
+      </div>
+      <div class="redeem-meta">Created: ${fmtDate(r.createdAt)}</div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="btn ghost small" onclick="copyCode('${esc(r.code)}')">📋 Copy</button>
+        <button class="btn bad small" onclick="deleteCode('${esc(r.id)}')">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.genRandomCode = () => {
+  $('genCode').value = randCode(8);
+};
+
+window.staffGenerateCode = async () => {
+  if (!hasPerm('redeem')) return toast('Permission nahi hai', 'bad');
+  let code = $('genCode').value.trim().toUpperCase() || randCode(8);
+  const amount = Number($('genAmount').value);
+  const maxUses = Number($('genMaxUses').value) || 1;
+
+  if (!amount || amount < 1) return toast('Valid amount daalein', 'bad');
+
+  const exists = ST.redeemCodes.find(r => r.code === code && r.type === 'admin');
+  if (exists) return toast('Code already exists', 'bad');
+
+  try {
+    await db.collection('redeem_codes').add({
+      code, amount, type: 'admin', status: 'active',
+      maxUses, usedCount: 0, expiry: null,
+      createdAt: new Date().toISOString(),
+      createdBy: ST.staff.email || 'staff'
+    });
+    toast('Code generated: ' + code, 'ok');
+    $('genCode').value = '';
+    $('genAmount').value = '';
+    $('genMaxUses').value = '1';
+    loadRedeemCodes();
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+};
+
+window.deleteCode = async (id) => {
+  if (!hasPerm('redeem')) return toast('Permission nahi hai', 'bad');
+  if (!confirm('Delete this code?')) return;
+  try {
+    await db.collection('redeem_codes').doc(id).delete();
+    toast('Deleted', 'ok');
+    loadRedeemCodes();
+  } catch (e) { toast('Failed', 'bad'); }
+};
+
+window.copyCode = (code) => {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(code).then(() => toast('Copied ✔', 'ok')).catch(() => toast('Copy failed', 'bad'));
+  } else {
+    const ta = document.createElement('textarea'); ta.value = code;
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    toast('Copied ✔', 'ok');
+  }
+};
+
+/* ============================================================
+   WALLET
+   ============================================================ */
+async function loadWithdrawals() {
+  if (!ST.staff) return;
+  try {
+    const snap = await db.collection('transactions')
+      .where('uid', '==', ST.staff.uid)
+      .where('type', '==', 'withdraw')
+      .get();
+    const list = [];
+    snap.forEach(d => list.push({ id: d.id, ...d.data() }));
+    list.sort((a, b) => (toDate(b.time) || 0) - (toDate(a.time) || 0));
+
+    const box = $('withdrawList');
+    if (!list.length) {
+      box.innerHTML = '<p style="color:var(--mut);font-size:13px;text-align:center;padding:20px;font-weight:600">Abhi koi withdrawal request nahi.</p>';
+      return;
+    }
+    box.innerHTML = list.slice(0, 10).map(w => {
+      const st = w.status || 'pending';
+      const cls = st === 'approved' ? 'approved' : st === 'rejected' ? 'rejected' : 'pending';
+      return `<div class="wd-item">
+        <div class="wd-left">
+          <div class="wd-amt">${money(Math.abs(w.amount || 0))}</div>
+          <div class="wd-upi"><i class="fa-solid fa-at"></i> ${esc((w.title || '').replace('Withdrawal to ', '') || '—')}</div>
+          <div class="wd-date"><i class="fa-regular fa-clock"></i> ${fmtDate(w.time)}</div>
+        </div>
+        <div class="wd-status ${cls}">${st}</div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    console.error('withdrawals', e);
+  }
+}
+
+window.submitWithdraw = async () => {
+  if (!ST.staff) return;
+  const amount = Number($('swAmount').value);
+  const upi = $('swUpi').value.trim();
+  if (!amount || amount < 50) return toast('Minimum ₹50', 'bad');
+  if (!upi || !upi.includes('@')) return toast('Valid UPI ID daalein', 'bad');
+  if (amount > (ST.staff.balance || 0)) return toast('Balance kam hai', 'bad');
+
+  const btn = event.target.closest('button');
+  btn.disabled = true;
+  const orig = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+
+  try {
+    // Deduct balance
+    await db.collection('users').doc(ST.staff.uid).update({
+      balance: firebase.firestore.FieldValue.increment(-amount)
+    });
+
+    // Create withdrawal transaction
+    await db.collection('transactions').add({
+      uid: ST.staff.uid,
+      type: 'withdraw',
+      amount: -amount,
+      title: 'Withdrawal to ' + upi,
+      status: 'pending',
+      time: new Date().toISOString(),
+      isStaffWithdrawal: true,
+      staffName: ST.staff.name,
+      upiId: upi
+    });
+
+    db.collection('staff_logs').add({
+      staffUid: ST.staff.uid, staffName: ST.staff.name,
+      type: 'withdraw_requested',
+      amount, upiId: upi,
+      time: new Date().toISOString()
+    }).catch(()=>{});
+
+    $('swAmount').value = '';
+    $('swUpi').value = '';
+    toast('Withdrawal request submitted! Admin approve karega.', 'ok');
+    loadWithdrawals();
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+  finally { btn.disabled = false; btn.innerHTML = orig; }
+};
+
+/* ============================================================
+   SUPPORT
+   ============================================================ */
+async function loadTickets() {
+  if (!hasPerm('support')) return;
+  try {
+    const snap = await db.collection('support_tickets').get();
+    ST.tickets = [];
+    snap.forEach(d => ST.tickets.push({ id: d.id, ...d.data() }));
+    ST.tickets.sort((a, b) => (toDate(b.time) || 0) - (toDate(a.time) || 0));
+
+    const box = $('ticketList');
+    if (!ST.tickets.length) {
+      box.innerHTML = '<div class="empty">Koi tickets nahi</div>';
+      return;
+    }
+    box.innerHTML = ST.tickets.slice(0, 50).map(t => {
+      const isOpen = (t.status || 'open') === 'open';
+      return `<div class="redeem-card">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <div style="font-weight:800;font-size:13px">${esc(t.subject || 'No subject')}</div>
+          <span class="badge ${isOpen ? 'b-pending' : 'b-approved'}">${esc(t.status || 'open')}</span>
+        </div>
+        <div class="redeem-meta">${esc((t.message || '').slice(0, 120))}</div>
+        <div class="redeem-meta">${esc(t.name || t.uid || '—')} • ${fmtDate(t.time)}</div>
+        ${isOpen ? `<button class="btn ok small" style="margin-top:8px" onclick="resolveTicket('${esc(t.id)}')"><i class="fa-solid fa-check"></i> Resolve</button>` : ''}
+      </div>`;
+    }).join('');
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+}
+
+window.resolveTicket = async (id) => {
+  if (!hasPerm('support')) return toast('Permission nahi hai', 'bad');
+  try {
+    await db.collection('support_tickets').doc(id).update({ status: 'resolved' });
+    toast('Resolved ✔', 'ok');
+    loadTickets();
+  } catch (e) { toast('Failed', 'bad'); }
+};
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+async function loadNotifications() {
+  if (!hasPerm('notifications')) return;
+  try {
+    const snap = await db.collection('notifications')
+      .orderBy('time', 'desc').limit(30).get();
+    ST.notifications = [];
+    snap.forEach(d => ST.notifications.push({ id: d.id, ...d.data() }));
+
+    const box = $('notifList');
+    if (!ST.notifications.length) {
+      box.innerHTML = '<div class="empty">Koi notifications nahi</div>';
+      return;
+    }
+    box.innerHTML = ST.notifications.map(n => `
+      <div class="redeem-card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:4px">${esc(n.title || '')}</div>
+        <div class="redeem-meta">${esc((n.body || '').slice(0, 150))}</div>
+        <div class="redeem-meta">${fmtDate(n.time)}</div>
+      </div>
+    `).join('');
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+}
+
+window.sendNotification = async () => {
+  if (!hasPerm('notifications')) return toast('Permission nahi hai', 'bad');
+  const title = $('notifTitle').value.trim();
+  const body = $('notifBody').value.trim();
+  if (!title || !body) return toast('Donon fields fill karein', 'bad');
+
+  try {
+    await db.collection('notifications').add({
+      title, body,
+      time: new Date().toISOString(),
+      read: false,
+      broadcast: true,
+      sentBy: ST.staff.name
+    });
+    toast('Sent to all users ✔', 'ok');
+    $('notifTitle').value = '';
+    $('notifBody').value = '';
+    loadNotifications();
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+};
+
+/* ============================================================
+   HISTORY
+   ============================================================ */
+window.setHistToday = () => {
+  $('histDate').value = new Date().toISOString().split('T')[0];
+  loadHistory();
+};
+
+async function loadHistory() {
+  if (!ST.staff) return;
+  const dateStr = $('histDate').value;
+  if (!dateStr) return;
+
+  const start = new Date(dateStr + 'T00:00:00').getTime();
+  const end = start + 86400000;
+
+  try {
+    const snap = await db.collection('staff_logs')
+      .where('staffUid', '==', ST.staff.uid).get();
+    const logs = [];
+    snap.forEach(d => {
+      const log = { id: d.id, ...d.data() };
+      const ts = toDate(log.time)?.getTime() || 0;
+      if (ts >= start && ts < end) logs.push(log);
+    });
+    logs.sort((a, b) => (toDate(b.time) || 0) - (toDate(a.time) || 0));
+
+    const box = $('histList');
+    if (!logs.length) {
+      box.innerHTML = '<div class="empty"><i class="fa-solid fa-clock-rotate-left"></i><p>Is din koi activity nahi mili.</p></div>';
+      return;
+    }
+
+    box.innerHTML = logs.map(log => {
+      let icon = 'fa-info-circle', cls = 'pick', title = '', detail = '', amount = '', amountCls = '';
+      if (log.type === 'match_pickup') { icon = 'fa-hand'; cls = 'pick'; title = 'Match Picked Up'; detail = log.matchTitle || 'Match'; }
+      else if (log.type === 'room_set') { icon = 'fa-door-open'; cls = 'room'; title = 'Room Set'; detail = log.matchTitle || 'Match'; }
+      else if (log.type === 'match_started') { icon = 'fa-play'; cls = 'start'; title = 'Match Started (LIVE)'; detail = log.matchTitle || 'Match'; }
+      else if (log.type === 'winner_declared') {
+        icon = 'fa-crown'; cls = 'win'; title = 'Winner Declared';
+        detail = `${log.matchTitle || 'Match'} • ${log.winnerName || 'Winner'} (${log.percentage || 100}%)`;
+        if (log.cutAmount > 0) { amount = '₹' + log.cutAmount + ' cut'; amountCls = 'bad'; }
+      }
+      else if (log.type === 'match_created') { icon = 'fa-plus-circle'; cls = 'create'; title = 'Match Created'; detail = log.matchTitle || 'Match'; }
+      else if (log.type === 'withdraw_requested') {
+        icon = 'fa-arrow-up-from-bracket'; cls = 'wd'; title = 'Withdrawal Requested';
+        detail = 'UPI: ' + (log.upiId || 'N/A');
+        amount = '-₹' + (log.amount || 0); amountCls = 'bad';
+      }
+      return `<div class="hist-item">
+        <div class="hist-icon ${cls}"><i class="fa-solid ${icon}"></i></div>
+        <div class="hist-body">
+          <h5>${esc(title)}</h5>
+          <p>${esc(detail)}</p>
+          <small><i class="fa-regular fa-clock"></i> ${fmtDate(log.time)}</small>
+        </div>
+        ${amount ? `<div class="hist-amount" style="color:var(--bad);font-weight:800;font-size:12px">${amount}</div>` : ''}
+      </div>`;
+    }).join('');
+  } catch (e) { toast('Failed: ' + e.message, 'bad'); }
+}
+window.loadHistory = loadHistory;
+
+$('histDate')?.addEventListener('change', loadHistory);
+
+/* ============================================================
+   CLOSE MODAL ON BACKDROP
+   ============================================================ */
+qsa('.modal').forEach(m => {
+  m.addEventListener('click', e => {
+    if (e.target === m) m.classList.remove('active');
+  });
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+// The auth.onAuthStateChanged listener will handle login restoration
+// loader hides once auth state resolves
+setTimeout(() => { $('loader').style.display = 'none'; }, 3000);
+</script>
+</body>
+</html>
